@@ -96,7 +96,6 @@ export default function App() {
     }
   };
 
-  // ⚡ ОПТИМИЗАЦИЯ: Расчет данных графика и пределов оси Y за один проход useMemo
   const { chartData, minPrice, maxPrice } = useMemo(() => {
     if (!response.length) {
       return { chartData: [], minPrice: "auto", maxPrice: "auto" };
