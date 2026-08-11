@@ -30,7 +30,7 @@ const MARKETS = [
   { label: "CoinBase", value: "CoinBase" },
   { label: "CoinMarketCap", value: "CoinMarketCap" },
   { label: "Kucoin", value: "Kucoin" },
-  { label: "CoinStats", value: "CoinStatsPrices" }
+  { label: "CoinStats", value: "CoinStats" }
 ];
 
 const priceFormatter = new Intl.NumberFormat("en-US", {
