@@ -1,5 +1,13 @@
 import { useState, useMemo } from "react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, } from "recharts";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from "recharts";
 import "./App.css";
 
 type CryptoResponse = {
@@ -22,6 +30,7 @@ const MARKETS = [
   { label: "CoinBase", value: "CoinBase" },
   { label: "CoinMarketCap", value: "CoinMarketCap" },
   { label: "Kucoin", value: "Kucoin" },
+  { label: "CoinStats", value: "CoinStatsPrices" }
 ];
 
 const priceFormatter = new Intl.NumberFormat("en-US", {
@@ -58,10 +67,42 @@ export default function App() {
     setError("");
 
     try {
-      const startTime =
-        timeMode === "period"
-          ? Date.now() - period
-          : new Date(dateTime).getTime();
+      let startTime: number;
+      let endTime: number | undefined;
+
+      if (timeMode === "period") {
+        startTime = Date.now() - period;
+      } else {
+        if (!dateTime) {
+          throw new Error("Please select a valid date");
+        }
+
+        const selectedDate = new Date(dateTime);
+
+        if (Number.isNaN(selectedDate.getTime())) {
+          throw new Error("Please select a valid date");
+        }
+
+        startTime = new Date(
+          selectedDate.getFullYear(),
+          selectedDate.getMonth(),
+          selectedDate.getDate(),
+          0,
+          0,
+          0,
+          0,
+        ).getTime();
+
+        endTime = new Date(
+          selectedDate.getFullYear(),
+          selectedDate.getMonth(),
+          selectedDate.getDate(),
+          23,
+          59,
+          59,
+          999,
+        ).getTime();
+      }
 
       if (timeMode === "date" && !dateTime) {
         throw new Error("Please select a valid date and time");
@@ -71,6 +112,14 @@ export default function App() {
         symbol: cleanSymbol,
         startTime: startTime.toString(),
       });
+
+      if (endTime !== undefined) {
+        params.set("endTime", endTime.toString());
+      }
+
+      if (market !== "") {
+        params.set("market", market);
+      }
 
       if (market !== "") {
         params.set("market", market);
