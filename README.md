@@ -1,4 +1,4 @@
-# bun-react-template
+# Crypto Prices
 
 To install dependencies:
 
@@ -6,16 +6,23 @@ To install dependencies:
 bun install
 ```
 
-To start a development server:
+Run the local `crypto-api` Worker first, then start the client in a second
+terminal:
 
 ```bash
-bun dev
+# From the parent folder
+cd crypto-api
+bun run dev --port 8787
+
+# In a separate terminal, from the parent folder
+cd crypto-client
+bun run dev
 ```
 
-To run for production:
+The client defaults to `http://127.0.0.1:8787` in development. If the Worker
+uses another address, set `VITE_API_BASE_URL` in `crypto-client/.env` and
+restart Vite. Verify the Worker by opening `/crypto/coins` at that address.
 
-```bash
-bun start
-```
-
-This project was created using `bun init` in bun v1.3.14. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+Build and preview locally with `bun run build` and `bun run preview`. The
+existing Cloudflare Pages project builds the production site from `main`
+using its configured `VITE_API_BASE_URL`.
