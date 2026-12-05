@@ -68,14 +68,14 @@ button:disabled { cursor: wait; }
 
 .filters-grid {
   display: grid;
-  grid-template-columns: var(--coin-width) var(--source-width) var(--range-width) var(--action-width);
+  grid-template-columns: var(--coin-width) var(--source-width) minmax(var(--range-width), 1fr) var(--action-width);
   grid-template-areas: "coin source range action";
   gap: var(--space-3) var(--space-4);
   align-items: start;
 }
 
 .coin-field { grid-area: coin; }
-.source-field { grid-area: source; }
+.source-field { grid-area: source; width: min(100%, var(--source-width)); }
 .range-field { grid-area: range; }
 
 .field { min-width: 0; }
@@ -175,6 +175,7 @@ input.control { cursor: text; }
 .dropdown-status:not(:empty) { padding: var(--space-2) var(--space-3); color: var(--muted); }
 
 .range-controls {
+  max-width: var(--range-width);
   display: grid;
   grid-template-columns: var(--custom-width) minmax(0, 1fr);
   align-items: start;
@@ -397,18 +398,6 @@ input.control { cursor: text; }
   border-top: 1px solid var(--line);
 }
 
-.price-records-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--line);
-}
-
-.price-records-header h3 { font-size: 0.9375rem; font-weight: 650; }
-.price-records-header span { color: var(--muted); font-variant-numeric: tabular-nums; }
-
 .table-scroll {
   min-inline-size: 0;
   overflow-x: auto;
@@ -447,7 +436,7 @@ input.control { cursor: text; }
 
   .price-records {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     min-block-size: 0;
     border-top: 0;
     border-inline-start: 1px solid var(--line);
@@ -472,7 +461,7 @@ input.control { cursor: text; }
 
 @media (max-width: 1260px) {
   .filters-grid {
-    grid-template-columns: var(--coin-width) var(--source-width) var(--action-width);
+    grid-template-columns: var(--coin-width) minmax(var(--source-width), 1fr) var(--action-width);
     grid-template-areas:
       "coin source ."
       "range range action";
@@ -488,7 +477,6 @@ input.control { cursor: text; }
       "source action"
       "range range";
   }
-  .source-field { width: min(100%, var(--source-width)); }
   .range-controls { grid-template-columns: minmax(0, 1fr); }
   .custom-range-button { width: var(--custom-width); }
   .result-table :is(th, td) { padding-inline: var(--space-3); }

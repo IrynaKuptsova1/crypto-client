@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 type Point = { timestamp: number; price: number };
@@ -33,6 +33,38 @@ export default function PriceChart({
   const wrapper = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipPoint | null>(null);
 
+  const showPoint = useCallback((element: SVGCircleElement, point: Point) => {
+    const bounds = wrapper.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const target = element.getBoundingClientRect();
+    const x = target.left + target.width / 2 - bounds.left;
+    const y = target.top + target.height / 2 - bounds.top;
+    setTooltip((current) => current?.point === point && current.x === x && current.y === y
+      ? current
+      : { point, x, y, leftSide: x > bounds.width / 2 });
+  }, []);
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const { clientX, clientY, currentTarget } = event;
+    let closest: { element: SVGCircleElement; point: Point; distance: number } | undefined;
+
+    for (const element of document.elementsFromPoint(clientX, clientY)) {
+      if (!(element instanceof SVGCircleElement) || !currentTarget.contains(element)) continue;
+      const index = element.dataset.hitIndex;
+      const point = index === undefined ? undefined : data[Number(index)];
+      if (!point) continue;
+
+      const rect = element.getBoundingClientRect();
+      const dx = rect.left + rect.width / 2 - clientX;
+      const dy = rect.top + rect.height / 2 - clientY;
+      const distance = dx * dx + dy * dy;
+      if (!closest || distance < closest.distance) closest = { element, point, distance };
+    }
+
+    if (closest) showPoint(closest.element, closest.point);
+    else setTooltip(null);
+  }
+
   // Keep the SVG point targets mounted when the tooltip updates.
   const chart = useMemo(() => {
     const series = data.flatMap((point, index) => {
@@ -52,19 +84,6 @@ export default function PriceChart({
     const ticks = [...new Set(Array.from({ length: tickCount }, (_, index) =>
       data[Math.round(index * (data.length - 1) / Math.max(1, tickCount - 1))]?.timestamp ?? first,
     ))];
-
-    function showPoint(element: SVGCircleElement, point: Point) {
-      const bounds = wrapper.current?.getBoundingClientRect();
-      if (!bounds) return;
-      const target = element.getBoundingClientRect();
-      const x = target.left + target.width / 2 - bounds.left;
-      setTooltip({
-        point,
-        x,
-        y: target.top + target.height / 2 - bounds.top,
-        leftSide: x > bounds.width / 2,
-      });
-    }
 
     function moveFocus(event: KeyboardEvent<SVGCircleElement>, index: number) {
       const offsets: Record<string, number> = {
@@ -129,23 +148,24 @@ export default function PriceChart({
               const radius = Math.max(1.25, Math.min(9, spacing * 0.35));
 
               return (
-                <circle
-                  className="price-point-target"
-                  data-point-index={pointIndex}
-                  cx={cx}
-                  cy={cy}
-                  r={radius}
-                  style={{ r: `min(${radius}px, 0.3rem)` }}
-                  fill="var(--accent)"
-                  tabIndex={pointIndex === 0 ? 0 : -1}
-                  role="img"
-                  aria-label={`${formatDate(point.timestamp)}, ${formatPrice(point.price)}`}
-                  onPointerEnter={(event) => showPoint(event.currentTarget, point)}
-                  onPointerLeave={() => setTooltip(null)}
-                  onFocus={(event) => showPoint(event.currentTarget, point)}
-                  onBlur={() => setTooltip(null)}
-                  onKeyDown={(event) => moveFocus(event, pointIndex)}
-                />
+                <g>
+                  <circle cx={cx} cy={cy} r={20} fill="transparent" pointerEvents="fill" data-hit-index={pointIndex} aria-hidden="true" />
+                  <circle
+                    className="price-point-target"
+                    data-point-index={pointIndex}
+                    cx={cx}
+                    cy={cy}
+                    r={radius}
+                    style={{ r: `min(${radius}px, 0.3rem)` }}
+                    fill="var(--accent)"
+                    tabIndex={pointIndex === 0 ? 0 : -1}
+                    role="img"
+                    aria-label={`${formatDate(point.timestamp)}, ${formatPrice(point.price)}`}
+                    onFocus={(event) => showPoint(event.currentTarget, point)}
+                    onBlur={() => setTooltip(null)}
+                    onKeyDown={(event) => moveFocus(event, pointIndex)}
+                  />
+                </g>
               );
             }}
             stroke="var(--accent)"
@@ -157,10 +177,10 @@ export default function PriceChart({
         </AreaChart>
       </ResponsiveContainer>
     );
-  }, [data, domain, showDates, formatPrice, formatDate]);
+  }, [data, domain, showDates, formatPrice, formatDate, showPoint]);
 
   return (
-    <div className="chart-wrapper" ref={wrapper} onPointerLeave={() => setTooltip(null)}>
+    <div className="chart-wrapper" ref={wrapper} onPointerMove={handlePointerMove} onPointerLeave={() => setTooltip(null)}>
       {chart}
       {tooltip && (
         <div

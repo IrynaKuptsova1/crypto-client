@@ -385,11 +385,7 @@ export default function App() {
 
           {resultRequest && chartData.length > 0 && (
             <div className="price-records">
-              <div className="price-records-header">
-                <h3 id="price-records-title">Price records</h3>
-                <span>{response.length.toLocaleString("en-US")}</span>
-              </div>
-              <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="price-records-title">
+              <div className="table-scroll" tabIndex={0} role="region" aria-label="Price history entries">
                 <table className="result-table" aria-label="Price history">
                   <thead>
                     <tr>

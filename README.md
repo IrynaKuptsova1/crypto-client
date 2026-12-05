@@ -19,7 +19,7 @@ cd crypto-client
 bun run dev
 ```
 
-The client defaults to `http://127.0.0.1:8787` in development. If the Worker
+For local overrides, copy `.env.example` to `.env`. The client defaults to `http://127.0.0.1:8787` in development. If the Worker
 uses another address, set `VITE_API_BASE_URL` in `crypto-client/.env` and
 restart Vite. Verify the Worker by opening `/crypto/coins` at that address.
 
